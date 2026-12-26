@@ -69,10 +69,16 @@ class DoclingService:
                 else:
                     raise ValueError(f"Unsupported HTTP method: {method}")
                 
+                # HTTPX has buffered and decoded the body. Let Starlette compute
+                # the length of the bytes we actually send.
+                headers = dict(response.headers)
+                for name in ("content-encoding", "content-length", "transfer-encoding"):
+                    headers.pop(name, None)
+
                 return Response(
                     content=response.content,
                     status_code=response.status_code,
-                    headers=dict(response.headers)
+                    headers=headers
                 )
                 
             except Exception as e:
